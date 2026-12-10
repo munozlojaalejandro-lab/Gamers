@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DEADLINE: ZOMBIE SURVIVAL VTT</title>
+<style>
+  :root {
+    --bg: #0b0e12;
+    --panel: #131820;
+    --panel-2: #19202b;
+    --border: #2a3444;
+    --text: #e6edf5;
+    --muted: #93a1b5;
+    --accent: #e03e3e;
+    --accent-2: #f59e0b;
+    --ok: #22c55e;
+    --info: #38bdf8;
+    --radius: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  button:hover:not(:disabled) {
+    background: #222b3a;
+    border-color: #3f4e66;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button.primary {
+    background: var(--accent);
+    border-color: #f87171;
+    color: #fff;
+  }
+
+  button.primary:hover:not(:disabled) {
+    background: #c93232;
+  }
+
+  button.amber {
+    background: #92400e;
+    border-color: var(--accent-2);
+    color: #fef3c7;
+  }
+
+  button.ok-btn {
+    background: #14532d;
+    border-color: var(--ok);
+    color: #dcfce7;
+  }
+
+  input, textarea, select {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.92rem;
+    width: 100%;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 68px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Schermata Iniziale & Blind Ranking */
+  .overlay-screen {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: radial-gradient(circle at top, rgba(224, 62, 62, 0.16), transparent 55%), var(--bg);
+  }
+
+  .card-box {
+    width: 100%;
+    max-width: 820px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+  }
+
+  .badge.danger {
+    background: rgba(224, 62, 62, 0.16);
+    border-color: rgba(224, 62, 62, 0.5);
+    color: #fca5a5;
+  }
+
+  .badge.warn {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fde68a;
+  }
+
+  .badge.ok {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(34, 197, 94, 0.5);
+    color: #86efac;
+  }
+
+  /* Scorrimento laterale ruolo/modalità */
+  .carousel-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 16px;
+  }
+
+  .role-carousel {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding: 4px 2px 10px;
+    flex: 1;
+  }
+
+  .role-card {
+    flex: 0 0 235px;
+    scroll-snap-align: center;
+    background: var(--panel-2);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .role-card.active {
+    border-color: var(--accent);
+    background: rgba(224, 62, 62, 0.12);
+    box-shadow: 0 0 0 1px rgba(224, 62, 62, 0.35);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 680px) {
+    .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .archetype-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .chip {
+    padding: 4px 9px;
+    font-size: 0.76rem;
+    border-radius: 999px;
+  }
+
+  .chip.active-tool {
+    background: var(--info);
+    border-color: #bae6fd;
+    color: #06121e;
+  }
+
+  .turn-guide {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0 16px;
+  }
+
+  @media (max-width: 720px) {
+    .turn-guide {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .guide-step {
+    background: #0e131a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.8rem;
+  }
+
+  /* Blind Ranking */
+  .blind-current {
+    background: linear-gradient(135deg, #1d2533, #131820);
+    border: 1px solid #3c4d66;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .blind-slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .blind-slots {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .blind-slot {
+    background: #0e131a;
+    border: 1px dashed #3a485e;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Top HUD */
+  .top-hud {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 20, 28, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hud-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Main VTT Arena */
+  .vtt-shell {
+    position: relative;
+    min-height: calc(100dvh - 54px);
+    padding: 12px;
+  }
+
+  .vtt-grid {
+    display: grid;
+    gap: 12px;
+    align-items: start;
+  }
+
+  body[data-device="pc"] .vtt-grid {
+    grid-template-columns: 310px minmax(0, 1fr) 330px;
+  }
+
+  body[data-device="tablet"] .vtt-grid {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  body[data-device="tablet"] .right-col {
+    grid-column: 1 / -1;
+  }
+
+  body[data-device="mobile"] .vtt-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+
+  .panel-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Map & Illustrated Board — 30x30 con Zoom & Pan fluido */
+  .map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .zoom-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #0d1219;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 6px;
+  }
+
+  .zoom-controls button {
+    padding: 3px 8px;
+    font-size: 0.78rem;
+    border-radius: 999px;
+  }
+
+  .map-editor-bar {
+    background: #0d1219;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .map-stage {
+    position: relative;
+    background: #0a0d12;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    overflow: auto;
+    height: min(68dvh, 660px);
+    touch-action: pan-x pan-y;
+  }
+
+  .zoom-canvas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100%;
+    min-height: 100%;
+  }
+
+  .board-wrap {
+    position: relative;
+    width: calc(560px * var(--map-zoom, 1));
+    height: calc(560px * var(--map-zoom, 1));
+    flex-shrink: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #334155;
+    background-color: #161d26;
+    background-size: cover;
+    background-position: center;
+    transition: width 0.12s ease, height 0.12s ease;
+  }
+
+  .board-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-cols, 30), 1fr);
+    grid-template-rows: repeat(var(--grid-rows, 30), 1fr);
+    gap: 1px;
+    padding: 2px;
+  }
+
+  .cell {
+    background: rgba(16, 22, 30, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(11px * var(--map-zoom, 1));
+    line-height: 1;
+    position: relative;
+    user-select: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+    overflow: hidden;
+  }
+
+  .cell.wall {
+    background: rgba(30, 41, 59, 0.68);
+    border-color: rgba(148, 163, 184, 0.42);
+  }
+
+  .cell.crate {
+    background: rgba(245, 158, 11, 0.28);
+    border-color: rgba(251, 191, 36, 0.75);
+  }
+
+  .cell.door {
+    background: rgba(56, 189, 248, 0.26);
+    border-color: rgba(56, 189, 248, 0.75);
+  }
+
+  .cell.exit {
+    background: rgba(34, 197, 94, 0.28);
+    border-color: rgba(74, 222, 128, 0.85);
+  }
+
+  .cell.noise-ring {
+    box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, 0.85);
+  }
+
+  .tok-player,
+  .tok-zombie,
+  .tok-noise {
+    font-size: calc(13px * var(--map-zoom, 1));
+    filter: drop-shadow(0 1px 2px #000);
+  }
+
+  body[data-device="mobile"] .map-backdrop-active .panel:not(.map-panel),
+  body[data-device="mobile"] .map-backdrop-active .right-col {
+    display: none;
+  }
+
+  /* Stats & Slots */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-box {
+    background: #0e131a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+
+  .hunger-row {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .hunger-pip {
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid #475569;
+    background: #0d1218;
+  }
+
+  .hunger-pip.filled {
+    background: #ea580c;
+    border-color: #fdba74;
+  }
+
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .inv-slot {
+    background: #0e131a;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 8px;
+    font-size: 0.78rem;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .inv-slot.selected {
+    border-color: var(--info);
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  /* Crate Spinner Wheel */
+  .crate-spinner-box {
+    background: #0c1016;
+    border: 1px solid var(--accent-2);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+
+  .wheel-strip {
+    display: flex;
+    gap: 8px;
+    overflow: hidden;
+    padding: 8px 4px;
+  }
+
+  .wheel-card {
+    flex: 0 0 132px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 0.78rem;
+    text-align: center;
+  }
+
+  .wheel-card.winner {
+    border-color: var(--accent-2);
+    background: rgba(245, 158, 11, 0.2);
+    transform: scale(1.03);
+  }
+
+  /* Log */
+  .log-box {
+    max-height: 220px;
+    overflow-y: auto;
+    background: #0b0e13;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .log-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 4px;
+  }
+
+  /* Persistent Multi-Device View Switcher */
+  .nav-dock {
+    position: sticky;
+    bottom: 8px;
+    z-index: 25;
+    margin-top: 12px;
+    background: rgba(19, 24, 32, 0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .nav-tabs button.active-tab {
+    background: var(--accent);
+    border-color: #fca5a5;
+    color: #fff;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    gap: 4px;
+    justify-content: center;
+    margin: 8px auto;
+  }
+</style>
+</head>
+<body data-device="pc">
+
+  <!-- SCHERMATA INIZIALE -->
+  <section id="start-screen" class="overlay-screen">
+    <div class="card-box">
+      <div class="title-row">
+        <div>
+          <h1 style="margin:0; font-size:1.45rem;">🧟 DEADLINE: ZOMBIE SURVIVAL VTT</h1>
+          <div class="muted">Mappa 30×30 (900 caselle) con Zoom • Limite 50 turni/zona • Fuga dal Turno 4</div>
+        </div>
+        <div id="resume-save-area" class="hidden">
+          <button id="btn-resume-save" class="ok-btn">▶ Riprendi Salvataggio</button>
+          <button id="btn-clear-save" class="chip">🗑 Elimina</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <span class="field-label">1. Da quale dispositivo stai giocando? (Adatta layout, comandi e salvataggi)</span>
+        <div class="grid-3" id="device-selector">
+          <button type="button" data-device="pc" class="active-tab">💻 PC / Desktop</button>
+          <button type="button" data-device="tablet">📱 Tablet</button>
+          <button type="button" data-device="mobile">📲 Smartphone</button>
+        </div>
+        <div id="device-hint" class="muted" style="margin-top: 6px;"></div>
+      </div>
+
+      <div>
+        <span class="field-label">2. Scegli ruolo e modalità (scorrimento laterale con frecce o swipe)</span>
+        <div class="carousel-wrap">
+          <button type="button" id="role-prev" aria-label="Ruolo precedente">◀</button>
+          <div class="role-carousel" id="role-carousel">
+            <button type="button" class="role-card active" data-role="solo" data-mode="solo">
+              <span class="badge ok">SOLO</span>
+              <strong>🎮 Giocatore Singolo</strong>
+              <span class="muted">Controlla 1–4 sopravvissuti in locale su una singola mappa 30×30 alla volta.</span>
+            </button>
+            <button type="button" class="role-card" data-role="dm" data-mode="online-host">
+              <span class="badge danger">CREA STANZA • DM</span>
+              <strong>👑 DM / Host Stanza</strong>
+              <span class="muted">Genera un codice stanza, gestisce Console DM, modifica mappe e gioca come sopravvissuto.</span>
+            </button>
+            <button type="button" class="role-card" data-role="player" data-mode="online-join">
+              <span class="badge warn">CODICE PARTITA</span>
+              <strong>🔑 Entra Online con Codice</strong>
+              <span class="muted">Inserisci il codice stanza condiviso dall'Host per unirti alla partita.</span>
+            </button>
+          </div>
+          <button type="button" id="role-next" aria-label="Ruolo successivo">▶</button>
+        </div>
+      </div>
+
+      <div id="room-code-box" class="hidden" style="margin-bottom: 14px; background: #0e131a; border: 1px solid var(--border); border-radius: 10px; padding: 10px;">
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="room-code-input">Codice Partita</label>
+            <input id="room-code-input" type="text" maxlength="16" placeholder="Es. BUNKER-842">
+          </div>
+          <div id="solo-count-wrap">
+            <label class="field-label" for="solo-survivors">Numero Sopravvissuti (Solo)</label>
+            <select id="solo-survivors">
+              <option value="1" selected>1 Sopravvissuto</option>
+              <option value="2">2 Sopravvissuti</option>
+              <option value="3">3 Sopravvissuti</option>
+              <option value="4">4 Sopravvissuti</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div>
+          <label class="field-label" for="player-name-input">Nome Giocatore / Sopravvissuto</label>
+          <input id="player-name-input" type="text" maxlength="28" placeholder="Es. Marco / Elena">
+        </div>
+        <div>
+          <label class="field-label" for="player-bio-input">Descrizione / Background</label>
+          <input id="player-bio-input" type="text" maxlength="110" placeholder="Breve storia o tratto del personaggio...">
+          <div class="archetype-chips">
+            <button type="button" class="chip" data-bio="Ex vigile del fuoco abituato al fumo, alle porte bloccate e alle emergenze.">🚒 Vigile del Fuoco</button>
+            <button type="button" class="chip" data-bio="Operatore sanitario da campo con sangue freddo sotto pressione.">🩺 Medico</button>
+            <button type="button" class="chip" data-bio="Meccanico e scassinatore improvvisato con occhio per i meccanismi.">🔧 Meccanico</button>
+            <button type="button" class="chip" data-bio="Corriere urbano rapido, silenzioso e con ottimi riflessi.">🏃 Esploratore</button>
+          </div>
+        </div>
+      </div>
+
+      <span class="field-label">3. Come funziona un turno</span>
+      <div class="turn-guide">
+        <div class="guide-step">
+          <strong>1. 3 PA per Turno</strong><br>
+          <span class="muted">Muovi, apri casse/porte, attacca, dona o scappa (fuga possibile dal <b>Turno 4</b> fino al limite di <b>50 turni/zona</b>).</span>
+        </div>
+        <div class="guide-step">
+          <strong>2. 4 Caratteristiche</strong><br>
+          <span class="muted"><b>Forza, Agilità, Mentalità, Ingegno</b> con scala <b>+2, +1, 0, -1</b> assegnata tramite Blind Ranking al buio.</span>
+        </div>
+        <div class="guide-step">
+          <strong>3. Fame (8) &amp; Zaino (10)</strong><br>
+          <span class="muted">Gestisci 8 caselle Fame, 10 slot Zaino, armi (max 5 colpi casuali), oggetti (max 7 usi) e cibo a consumo singolo.</span>
+        </div>
+        <div class="guide-step">
+          <strong>4. Rumore &amp; Fase Zombie</strong><br>
+          <span class="muted">Il Segnalino Rumore sale ad ogni turno e con le azioni rumorose, attirando e facendo aumentare gli zombie.</span>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" id="btn-go-blind" class="primary">Avvia Blind Ranking al Buio ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLIND RANKING AL BUIO -->
+  <section id="blind-screen" class="overlay-screen hidden">
+    <div class="card-box">
+      <div class="title-row">
+        <div>
+          <h2 style="margin:0;">🎲 Blind Ranking al Buio</h2>
+          <div class="muted">Assegna ogni caratteristica estratta a uno dei 4 modificatori (+2, +1, 0, -1) senza vedere prima l'ordine completo.</div>
+        </div>
+        <button type="button" id="btn-back-start">◀ Indietro</button>
+      </div>
+
+      <div class="blind-current" id="blind-current-card">
+        <div class="muted">Caratteristica estratta</div>
+        <div id="blind-stat-name" style="font-size:1.35rem; font-weight:800; margin:4px 0;">—</div>
+        <div id="blind-stat-desc" class="muted"></div>
+      </div>
+
+      <div class="blind-slots" id="blind-slots"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; gap:10px; flex-wrap:wrap;">
+        <button type="button" id="btn-reset-blind">↻ Ricomincia Blind Ranking</button>
+        <button type="button" id="btn-enter-game" class="primary" disabled>Entra nella Mappa ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERFACCIA VTT PRINCIPALE -->
+  <div id="vtt-app" class="hidden">
+    <header class="top-hud">
+      <div class="hud-group">
+        <span class="badge danger" id="hud-zone-turn">Zona T1/50</span>
+        <span class="badge warn" id="hud-escape-status">Fuga: Bloccata (T4+)</span>
+        <span class="badge" id="hud-noise">🔊 Rumore: Lv.1</span>
+        <span class="badge danger" id="hud-zombies">🧟 Zombie: 0</span>
+        <span class="badge" id="hud-room">Stanza: SOLO</span>
+      </div>
+
+      <div class="hud-group">
+        <button type="button" id="btn-next-turn" class="amber">⏭ Fine Turno</button>
+        <button type="button" id="btn-dm-toggle" class="hidden">👑 Console DM</button>
+        <button type="button" id="btn-export-json">💾 Esporta .json</button>
+        <button type="button" id="btn-import-json">📂 Importa .json</button>
+        <input type="file" id="import-file-input" accept=".json,application/json" class="hidden">
+      </div>
+    </header>
+
+    <main class="vtt-shell">
+      <div class="vtt-grid" id="vtt-grid">
+
+        <!-- COLONNA SINISTRA: SCHEDA GIOCATORE & INVENTARIO -->
+        <aside class="panel player-col" data-view="sheet">
+          <div class="panel-title">
+            <span id="sheet-char-title">🧙 Sopravvissuto</span>
+            <span class="badge ok" id="sheet-pa">3 / 3 PA</span>
+          </div>
+          <div id="sheet-char-bio" class="muted" style="margin-bottom: 10px;"></div>
+
+          <div class="grid-2" style="margin-bottom: 10px;">
+            <div class="stat-box">
+              <div class="muted">❤️ Punti Vita</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
+                <strong id="sheet-hp">10 / 10</strong>
+                <div>
+                  <button type="button" class="chip" id="hp-minus">−</button>
+                  <button type="button" class="chip" id="hp-plus">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="stat-box">
+              <div class="muted">🍗 Fame (8 caselle)</div>
+              <div id="hunger-row" class="hunger-row"></div>
+            </div>
+          </div>
+
+          <div class="panel-title" style="margin-top: 8px;">
+            <span>📊 Caratteristiche &amp; Tiri</span>
+          </div>
+          <div class="stats-grid" id="stats-grid"></div>
+          <div id="last-roll-box" class="muted" style="margin-top: 8px; padding: 6px 8px; background:#0e131a; border-radius:8px;">
+            Ultimo tiro: nessuno
+          </div>
+
+          <div class="panel-title" style="margin-top: 12px;">
+            <span>🎒 Zaino (10 Slot)</span>
+            <span id="inv-count-badge" class="badge">0/10</span>
+          </div>
+          <div class="inv-grid" id="inv-grid"></div>
+          <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+            <button type="button" class="chip ok-btn" id="btn-use-item">▶ Usa Oggetto</button>
+            <button type="button" class="chip" id="btn-drop-item">🗑 Scarta</button>
+          </div>
+        </aside>
+
+        <!-- COLONNA CENTRALE: MAPPA ILLUSTRATA 30x30, ZOOM, EDITOR & AZIONI -->
+        <section class="panel map-panel" data-view="map">
+          <div class="panel-title">
+            <span id="map-zone-title">🏙️ Quartiere Residenziale, Strada e Cimitero</span>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <select id="map-preset-select" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+                <option value="cemetery_district">🏙️ Mappa 1: Palazzi, Strada e Cimitero</option>
+                <option value="city">🚗 Mappa 2: Incrocio Urbano</option>
+                <option value="hospital">🏥 Mappa 3: Ospedale Abbandonato</option>
+                <option value="bunker">🛡️ Mappa 4: Bunker Sotterraneo</option>
+              </select>
+              <select id="grid-density-select" style="width:auto; padding:4px 8px; font-size:0.78rem;" title="Dimensione griglia della mappa">
+                <option value="30" selected>🔲 Griglia 30×30 (900 caselle)</option>
+                <option value="24">▪️ Griglia 24×24 (576 caselle)</option>
+                <option value="20">▫️ Griglia 20×20 (400 caselle)</option>
+              </select>
+              <button type="button" class="chip" id="btn-upload-map-img">🖼️ Carica Disegno Mappa</button>
+              <input type="file" id="map-image-input" accept="image/*" class="hidden">
+              <button type="button" class="chip" id="btn-toggle-map-editor">✏️ Modifica Mappa</button>
+            </div>
+          </div>
+
+          <div class="map-toolbar">
+            <!-- Controlli Zoom & Dezoom -->
+            <div class="zoom-controls" title="Zoom e Dezoom sulla mappa 30x30">
+              <button type="button" id="btn-zoom-out" aria-label="Dezoom">➖ Dezoom</button>
+              <span id="zoom-level-label" class="muted" style="padding:0 6px; font-weight:700;">120%</span>
+              <button type="button" id="btn-zoom-in" aria-label="Zoom">➕ Zoom</button>
+              <button type="button" id="btn-zoom-reset" title="Ripristina zoom 100%">100%</button>
+              <button type="button" id="btn-center-player" title="Centra sul giocatore attivo">🎯 Centra</button>
+            </div>
+
+            <button type="button" class="chip" id="btn-toggle-noise-ring">📡 Raggio Rumore</button>
+            <button type="button" class="chip" id="btn-auto-spawn-toggle">🤖 Auto-Spawn: ON</button>
+            <button type="button" class="chip" id="btn-reset-custom-img">↺ Disegno Base</button>
+          </div>
+
+          <!-- Editor Mappa Interattivo -->
+          <div id="map-editor-bar" class="map-editor-bar hidden">
+            <span class="muted"><strong>Pennello Mappa:</strong> tocca una casella per modificarla</span>
+            <button type="button" class="chip active-tool" data-brush="floor">⬜ Strada / Prato</button>
+            <button type="button" class="chip" data-brush="wall">🏢 Palazzo / Muro</button>
+            <button type="button" class="chip" data-brush="crate">📦 Cassa</button>
+            <button type="button" class="chip" data-brush="door">🚪 Porta / Cancello</button>
+            <button type="button" class="chip" data-brush="exit">🏁 Fuga</button>
+            <button type="button" class="chip" data-brush="zombie">🧟 +Zombie</button>
+            <button type="button" class="chip" data-brush="noise">🔊 Rumore Qui</button>
+          </div>
+
+          <div class="map-stage" id="map-stage">
+            <div class="zoom-canvas">
+              <div class="board-wrap" id="board-wrap">
+                <div class="board-grid" id="board-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Azioni Giocatore -->
+          <div style="margin-top: 12px;" data-view="actions">
+            <div class="panel-title">
+              <span>⚡ Azioni Turno</span>
+              <span class="muted">Costo standard: 1 PA • Usa Zoom ➕/➖ o rotellina/pinch per esplorare</span>
+            </div>
+
+            <div class="dpad">
+              <div></div>
+              <button type="button" data-move="0,-1">▲</button>
+              <div></div>
+              <button type="button" data-move="-1,0">◀</button>
+              <button type="button" id="btn-search-cell" title="Cerca / Apri Cassa / Porta">🔍</button>
+              <button type="button" data-move="1,0">▶</button>
+              <div></div>
+              <button type="button" data-move="0,1">▼</button>
+              <div></div>
+            </div>
+
+            <div class="grid-3">
+              <button type="button" id="btn-act-crate">📦 Apri Cassa (1 PA)</button>
+              <button type="button" id="btn-act-door">🚪 Porta / Sfida (1 PA)</button>
+              <button type="button" id="btn-act-attack">⚔️ Attacca Zombie (1 PA)</button>
+              <button type="button" id="btn-act-noise">📣 Impulso Rumore +2</button>
+              <button type="button" id="btn-act-escape" disabled>🏃 Scappa (1 PA • T4+)</button>
+              <div style="display:flex; gap:4px;">
+                <select id="donate-target-select" style="padding:6px; font-size:0.8rem;"></select>
+                <button type="button" id="btn-act-donate" class="chip">🎁 Dona</button>
+              </div>
+            </div>
+
+            <!-- Ruota / Rullo a Schede Scorrevoli per le Casse -->
+            <div id="crate-spinner-box" class="crate-spinner-box hidden">
+              <div class="panel-title" style="margin-bottom:6px;">
+                <span>🎰 Ruota Scorte Cassa</span>
+                <button type="button" class="chip amber" id="btn-spin-crate">↻ Gira Ruota</button>
+              </div>
+              <div class="wheel-strip" id="wheel-strip"></div>
+              <div id="wheel-result-text" class="muted" style="margin-top:6px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COLONNA DESTRA: REGISTRO & CONSOLE DM -->
+        <aside class="right-col" style="display:flex; flex-direction:column; gap:12px;" data-view="log">
+          <div class="panel">
+            <div class="panel-title">
+              <span>📜 Registro Partita</span>
+              <span class="badge" id="log-count">0 eventi</span>
+            </div>
+            <div class="log-box" id="log-box"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>📌 Altro della Partita</span>
+            </div>
+            <div id="extra-game-info" class="muted" style="line-height:1.45;"></div>
+          </div>
+
+          <div id="dm-console-panel" class="panel hidden">
+            <div class="panel-title">
+              <span>👑 Console DM / Host</span>
+              <span class="badge danger">CONTROLLO</span>
+            </div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <button type="button" class="chip" id="dm-spawn-zombie">+1 Zombie</button>
+              <button type="button" class="chip" id="dm-wave-zombies">🌊 Ondata +3 Zombie</button>
+              <button type="button" class="chip" id="dm-noise-up">🔊 Rumore +2</button>
+              <button type="button" class="chip" id="dm-noise-reset">🔇 Azzera Rumore</button>
+              <button type="button" class="chip" id="dm-refill-pa">⚡ Ricarica 3 PA</button>
+              <button type="button" class="chip" id="dm-unlock-escape">🚪 Sblocca Fuga Ora</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input id="dm-note-input" type="text" placeholder="Annuncio o nota del DM...">
+              <button type="button" id="dm-send-note" class="chip amber">Invia</button>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- Dock Frecce & Schede Sempre Disponibile -->
+      <nav class="nav-dock" aria-label="Navigazione rapida schermate">
+        <button type="button" id="dock-prev" aria-label="Schermata precedente">◀</button>
+        <div class="nav-tabs" id="dock-tabs">
+          <button type="button" data-tab="map" class="active-tab">🗺️ Mappa</button>
+          <button type="button" data-tab="sheet">🧙 Scheda &amp; Zaino</button>
+          <button type="button" data-tab="actions">⚡ Azioni</button>
+          <button type="button" data-tab="log">📜 Log &amp; Altro</button>
+        </div>
+        <button type="button" id="dock-next" aria-label="Schermata successiva">▶</button>
+      </nav>
+    </main>
+  </div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "deadline_zombie_vtt_save_v6";
+  const MAX_TURNS_PER_ZONE = 50;
+  const ESCAPE_UNLOCK_TURN = 4;
+  const AUTO_SPAWN_EVERY_TURNS = 6;
+  const NOISE_SPAWN_THRESHOLD = 6;
+  const MIN_ZOOM = 0.6;
+  const MAX_ZOOM = 2.6;
+
+  const STATS_DEF = [
+    { key: "forza", label: "💪 Forza", hint: "Mischia • Porte • Spinte" },
+    { key: "agilita", label: "🏃 Agilità", hint: "Movimento • Schivata • Riflessi" },
+    { key: "mentalita", label: "🧠 Mentalità", hint: "Sangue freddo • Sfide • Panico" },
+    { key: "ingegno", label: "🔍 Ingegno", hint: "Casse • Trappole • Ricerca" }
+  ];
+
+  const MODIFIERS = [2, 1, 0, -1];
+
+  const LOOT_POOL = [
+    { id: "adrenalina", name: "💉 Adrenalina", kind: "tool", maxUses: 7, desc: "+2 PA immediati quando usata." },
+    { id: "torcia", name: "🔦 Torcia Tattica", kind: "tool", maxUses: 7, desc: "+1 a Ingegno/Ricerca e riduce rischi al buio." },
+    { id: "barretta", name: "🍫 Barretta Energetica", kind: "food", maxUses: 1, desc: "Cibo monouso: -2 Fame e +1 PA." },
+    { id: "grimaldello", name: "🔩 Grimaldello Rinforzato", kind: "tool", maxUses: 7, desc: "+2 apertura casse/porte silenziosa." },
+    { id: "pistola", name: "🔫 Pistola 9mm", kind: "weapon", maxUses: 5, desc: "Arma (max 5 colpi): attacco a distanza (+2 rumore)." },
+    { id: "coltello", name: "🔪 Coltello Tattico", kind: "weapon", maxUses: 5, desc: "Arma (max 5 usi): mischia silenziosa." },
+    { id: "mazza", name: "🏏 Mazza Chiodata", kind: "weapon", maxUses: 5, desc: "Arma (max 5 usi): colpo pesante in mischia." },
+    { id: "razionecibo", name: "🥫 Razione d'Emergenza", kind: "food", maxUses: 1, desc: "Cibo monouso: -3 Fame." }
+  ];
+
+  const MAP_PRESETS = {
+    cemetery_district: {
+      title: "🏙️ Quartiere Residenziale, Strada e Cimitero",
+      svg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+          <rect width="600" height="600" fill="#1b2620"/>
+          <rect x="240" y="0" width="120" height="600" fill="#2c333d"/>
+          <rect x="0" y="250" width="360" height="100" fill="#2c333d"/>
+          <line x1="300" y1="0" x2="300" y2="600" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="16,14"/>
+          <line x1="0" y1="300" x2="290" y2="300" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="16,14"/>
+          <rect x="20" y="20" width="200" height="210" rx="8" fill="#334155" stroke="#64748b" stroke-width="4"/>
+          <rect x="38" y="38" width="75" height="80" rx="4" fill="#475569"/>
+          <rect x="128" y="38" width="75" height="80" rx="4" fill="#475569"/>
+          <rect x="38" y="132" width="165" height="80" rx="4" fill="#1e293b"/>
+          <text x="120" y="177" fill="#e2e8f0" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">PALAZZI NORD</text>
+          <rect x="20" y="370" width="200" height="210" rx="8" fill="#3b2f2f" stroke="#78716c" stroke-width="4"/>
+          <rect x="38" y="390" width="164" height="75" rx="4" fill="#57534e"/>
+          <rect x="38" y="480" width="164" height="80" rx="4" fill="#292524"/>
+          <text x="120" y="525" fill="#fde68a" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">PALAZZI SUD</text>
+          <rect x="380" y="20" width="200" height="560" rx="10" fill="#16241c" stroke="#94a3b8" stroke-width="5" stroke-dasharray="12,6"/>
+          <text x="480" y="55" fill="#cbd5e1" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">⚰️ CIMITERO</text>
+          <rect x="368" y="275" width="24" height="50" fill="#f59e0b"/>
+          <g fill="#64748b" stroke="#cbd5e1" stroke-width="1.5">
+            <rect x="405" y="85" width="22" height="30" rx="4"/>
+            <rect x="445" y="85" width="22" height="30" rx="4"/>
+            <rect x="485" y="85" width="22" height="30" rx="4"/>
+            <rect x="525" y="85" width="22" height="30" rx="4"/>
+            <rect x="405" y="140" width="22" height="30" rx="4"/>
+            <rect x="445" y="140" width="22" height="30" rx="4"/>
+            <rect x="485" y="140" width="22" height="30" rx="4"/>
+            <rect x="525" y="140" width="22" height="30" rx="4"/>
+            <rect x="405" y="360" width="22" height="30" rx="4"/>
+            <rect x="445" y="360" width="22" height="30" rx="4"/>
+            <rect x="485" y="360" width="22" height="30" rx="4"/>
+            <rect x="525" y="360" width="22" height="30" rx="4"/>
+          </g>
+          <rect x="415" y="205" width="130" height="90" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+          <text x="480" y="255" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle">CAPPELLA</text>
+          <rect x="405" y="450" width="150" height="105" rx="8" fill="#14532d" stroke="#22c55e" stroke-width="4"/>
+          <text x="480" y="508" fill="#bbf7d0" font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle">PUNTO FUGA</text>
+          <rect x="255" y="120" width="28" height="48" rx="5" fill="#dc2626"/>
+          <rect x="315" y="420" width="28" height="48" rx="5" fill="#0284c7"/>
+        </svg>
+      `)}`,
+      walls: [[1,1],[2,1],[1,2],[1,7],[2,7],[1,8],[7,3],[8,3]],
+      crates: [[2,2],[2,8],[8,2]],
+      doors: [[3,2],[6,4]],
+      exits: [[8,8],[9,8]]
+    },
+    city: {
+      title: "🚗 Incrocio Urbano",
+      svg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+          <rect width="600" height="600" fill="#1b222c"/>
+          <rect x="0" y="220" width="600" height="140" fill="#2a313c"/>
+          <rect x="230" y="0" width="140" height="600" fill="#2a313c"/>
+          <line x1="0" y1="290" x2="600" y2="290" stroke="#94a3b8" stroke-width="4" stroke-dasharray="18,14"/>
+          <line x1="300" y1="0" x2="300" y2="600" stroke="#94a3b8" stroke-width="4" stroke-dasharray="18,14"/>
+          <rect x="20" y="20" width="190" height="180" rx="10" fill="#334155" stroke="#475569" stroke-width="4"/>
+          <text x="115" y="115" fill="#cbd5e1" font-family="sans-serif" font-size="18" text-anchor="middle">SUPERMERCATO</text>
+          <rect x="390" y="20" width="190" height="180" rx="10" fill="#3b2f2f" stroke="#78350f" stroke-width="4"/>
+          <text x="485" y="115" fill="#fde68a" font-family="sans-serif" font-size="18" text-anchor="middle">OFFICINA</text>
+          <rect x="20" y="380" width="190" height="200" rx="10" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+          <text x="115" y="485" fill="#94a3b8" font-family="sans-serif" font-size="18" text-anchor="middle">PALAZZO NORD</text>
+          <rect x="390" y="380" width="190" height="200" rx="10" fill="#14532d" stroke="#22c55e" stroke-width="4"/>
+          <text x="485" y="485" fill="#bbf7d0" font-family="sans-serif" font-size="17" text-anchor="middle">PUNTO ESTRAZIONE</text>
+        </svg>
+      `)}`,
+      walls: [[3,1],[3,2],[3,3],[5,6],[6,6],[7,6]],
+      crates: [[2,2],[7,2],[4,8]],
+      doors: [[5,3],[6,5]],
+      exits: [[9,9]]
+    },
+    hospital: {
+      title: "🏥 Ospedale Abbandonato — Ala Sud",
+      svg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+          <rect width="600" height="600" fill="#131c24"/>
+          <rect x="30" y="30" width="540" height="540" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+          <rect x="60" y="250" width="480" height="100" fill="#0f172a"/>
+          <rect x="285" y="270" width="30" height="60" fill="#ef4444" opacity="0.55"/>
+          <rect x="270" y="285" width="60" height="30" fill="#ef4444" opacity="0.55"/>
+          <text x="150" y="130" fill="#7dd3fc" font-family="sans-serif" font-size="18" text-anchor="middle">FARMACIA</text>
+          <text x="450" y="130" fill="#7dd3fc" font-family="sans-serif" font-size="18" text-anchor="middle">PRONTO SOCCORSO</text>
+          <text x="150" y="470" fill="#94a3b8" font-family="sans-serif" font-size="18" text-anchor="middle">DEGENZA</text>
+          <text x="460" y="470" fill="#86efac" font-family="sans-serif" font-size="18" text-anchor="middle">USCITA AMBULANZE</text>
+        </svg>
+      `)}`,
+      walls: [[2,2],[2,3],[7,2],[7,3],[4,6],[4,7]],
+      crates: [[1,1],[8,1],[2,8]],
+      doors: [[3,4],[6,4]],
+      exits: [[9,8],[9,9]]
+    },
+    bunker: {
+      title: "🛡️ Bunker Sotterraneo — Livello -2",
+      svg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+          <rect width="600" height="600" fill="#141311"/>
+          <rect x="24" y="24" width="552" height="552" rx="12" fill="#23201c" stroke="#f59e0b" stroke-width="5"/>
+          <circle cx="300" cy="300" r="110" fill="none" stroke="#d97706" stroke-width="4" stroke-dasharray="14,10"/>
+          <text x="300" y="305" fill="#fbbf24" font-family="sans-serif" font-size="18" text-anchor="middle">GENERATORE CENTRALE</text>
+          <text x="130" y="100" fill="#d6d3d1" font-family="sans-serif" font-size="17" text-anchor="middle">ARMERIA</text>
+          <text x="470" y="100" fill="#d6d3d1" font-family="sans-serif" font-size="17" text-anchor="middle">DEPOSITO VIVERI</text>
+          <text x="475" y="510" fill="#86efac" font-family="sans-serif" font-size="17" text-anchor="middle">PORTA BLINDATA</text>
+        </svg>
+      `)}`,
+      walls: [[4,4],[5,4],[4,5],[5,5],[2,6],[7,3]],
+      crates: [[1,2],[8,2],[1,8]],
+      doors: [[3,2],[6,7]],
+      exits: [[9,9]]
+    }
+  };
+
+  function scaleCoord(val, size) {
+    return Math.min(size - 1, Math.max(0, Math.floor((val / 10) * size)));
+  }
+
+  function buildGridFromPreset(presetKey, size = 30) {
+    const preset = MAP_PRESETS[presetKey] || MAP_PRESETS.cemetery_district;
+    const grid = [];
+    for (let y = 0; y < size; y++) {
+      const row = [];
+      for (let x = 0; x < size; x++) {
+        row.push({ x, y, type: "floor" });
+      }
+      grid.push(row);
+    }
+    preset.walls.forEach(([wx, wy]) => {
+      const sx = scaleCoord(wx, size);
+      const sy = scaleCoord(wy, size);
+      grid[sy][sx].type = "wall";
+    });
+    preset.crates.forEach(([cx, cy]) => {
+      const sx = scaleCoord(cx, size);
+      const sy = scaleCoord(cy, size);
+      grid[sy][sx].type = "crate";
+    });
+    preset.doors.forEach(([dx, dy]) => {
+      const sx = scaleCoord(dx, size);
+      const sy = scaleCoord(dy, size);
+      grid[sy][sx].type = "door";
+    });
+    preset.exits.forEach(([ex, ey]) => {
+      const sx = scaleCoord(ex, size);
+      const sy = scaleCoord(ey, size);
+      grid[sy][sx].type = "exit";
+    });
+    return grid;
+  }
+
+  let state = {
+    device: "pc",
+    role: "solo",
+    mode: "solo",
+    roomCode: "",
+    playerName: "Sopravvissuto 1",
+    playerBio: "Cerca di restare vivo fino all'estrazione senza fare troppo rumore.",
+    mapPreset: "cemetery_district",
+    gridSize: 30,
+    mapZoom: 1.2,
+    customMapImage: "",
+    zoneName: MAP_PRESETS.cemetery_district.title,
+    turn: 1,
+    zoneCollapsed: false,
+    escapeUnlockedOverride: false,
+    noiseLevel: 1,
+    noisePos: { x: 14, y: 14 },
+    showNoiseRing: true,
+    autoSpawnEnabled: true,
+    selectedSlotIndex: 0,
+    activeTab: "map",
+    editorOpen: false,
+    editorBrush: "floor",
+    grid: buildGridFromPreset("cemetery_district", 30),
+    players: [],
+    activePlayerIndex: 0,
+    zombies: [
+      { id: "z1", x: 21, y: 18, hp: 3, label: "🧟" },
+      { id: "z2", x: 24, y: 7, hp: 3, label: "🧟" }
+    ],
+    logs: []
+  };
+
+  let blindOrder = [];
+  let blindStep = 0;
+  let blindAssignments = {};
+
+  function addLog(msg) {
+    const entry = `[T${state.turn}] ${msg}`;
+    state.logs.unshift(entry);
+    if (state.logs.length > 80) state.logs.pop();
+    renderLog();
+    autosave();
+  }
+
+  function autosave() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      refreshSaveButtons();
+    } catch (_) {}
+  }
+
+  function refreshSaveButtons() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const area = document.getElementById("resume-save-area");
+    if (raw) area.classList.remove("hidden");
+    else area.classList.add("hidden");
+  }
+
+  function setDevice(dev) {
+    state.device = dev;
+    document.body.setAttribute("data-device", dev);
+    document.querySelectorAll("#device-selector button").forEach(btn => {
+      btn.classList.toggle("active-tab", btn.dataset.device === dev);
+    });
+    const hints = {
+      pc: "💻 PC: mappa 30×30 ampia con zoom/dezoom, Console DM e file .json.",
+      tablet: "📱 Tablet: layout bilanciato, zoom/pinch sulla mappa 30×30 e editor a tocco.",
+      mobile: "📲 Smartphone: mappa 30×30 con zoom, frecce tra schermate e salvataggio locale."
+    };
+    document.getElementById("device-hint").textContent = hints[dev] || "";
+    autosave();
+  }
+
+  function setMapZoom(nextZoom) {
+    const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(nextZoom.toFixed(2))));
+    state.mapZoom = clamped;
+    const wrap = document.getElementById("board-wrap");
+    wrap.style.setProperty("--map-zoom", String(clamped));
+    document.getElementById("zoom-level-label").textContent = `${Math.round(clamped * 100)}%`;
+  }
+
+  function centerMapOnPlayer() {
+    const stage = document.getElementById("map-stage");
+    const wrap = document.getElementById("board-wrap");
+    const p = getActivePlayer();
+    const size = state.gridSize || 30;
+    if (!stage || !wrap || !p) return;
+
+    const px = ((p.x + 0.5) / size) * wrap.offsetWidth;
+    const py = ((p.y + 0.5) / size) * wrap.offsetHeight;
+    stage.scrollTo({
+      left: Math.max(0, px - stage.clientWidth / 2),
+      top: Math.max(0, py - stage.clientHeight / 2),
+      behavior: "smooth"
+    });
+  }
+
+  const roleCards = Array.from(document.querySelectorAll(".role-card"));
+  function selectRoleCard(idx) {
+    const clamped = ((idx % roleCards.length) + roleCards.length) % roleCards.length;
+    roleCards.forEach((c, i) => c.classList.toggle("active", i === clamped));
+    const chosen = roleCards[clamped];
+    state.role = chosen.dataset.role;
+    state.mode = chosen.dataset.mode;
+    chosen.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+    const roomBox = document.getElementById("room-code-box");
+    const soloWrap = document.getElementById("solo-count-wrap");
+    const codeInput = document.getElementById("room-code-input");
+
+    roomBox.classList.remove("hidden");
+    if (state.mode === "online-host") {
+      soloWrap.classList.add("hidden");
+      if (!codeInput.value) codeInput.value = "BUNKER-" + Math.floor(100 + Math.random() * 899);
+    } else if (state.mode === "online-join") {
+      soloWrap.classList.add("hidden");
+    } else {
+      soloWrap.classList.remove("hidden");
+    }
+  }
+
+  document.getElementById("role-prev").addEventListener("click", () => {
+    const cur = roleCards.findIndex(c => c.classList.contains("active"));
+    selectRoleCard(cur - 1);
+  });
+
+  document.getElementById("role-next").addEventListener("click", () => {
+    const cur = roleCards.findIndex(c => c.classList.contains("active"));
+    selectRoleCard(cur + 1);
+  });
+
+  roleCards.forEach((card, idx) => {
+    card.addEventListener("click", () => selectRoleCard(idx));
+  });
+
+  document.querySelectorAll("#device-selector button").forEach(btn => {
+    btn.addEventListener("click", () => setDevice(btn.dataset.device));
+  });
+
+  document.querySelectorAll(".archetype-chips .chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.getElementById("player-bio-input").value = chip.dataset.bio;
+    });
+  });
+
+  function startBlindRanking() {
+    state.playerName = (document.getElementById("player-name-input").value || "").trim() || "Sopravvissuto 1";
+    state.playerBio = (document.getElementById("player-bio-input").value || "").trim() || "Sopravvissuto in cerca di una via d'uscita.";
+    state.roomCode = (document.getElementById("room-code-input").value || "").trim() || (state.mode === "solo" ? "SOLO" : "STANZA-01");
+
+    blindOrder = [...STATS_DEF].sort(() => Math.random() - 0.5);
+    blindStep = 0;
+    blindAssignments = {};
+    document.getElementById("btn-enter-game").disabled = true;
+    renderBlindScreen();
+
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("blind-screen").classList.remove("hidden");
+  }
+
+  function renderBlindScreen() {
+    const nameEl = document.getElementById("blind-stat-name");
+    const descEl = document.getElementById("blind-stat-desc");
+    const slotsEl = document.getElementById("blind-slots");
+
+    if (blindStep < blindOrder.length) {
+      const current = blindOrder[blindStep];
+      nameEl.textContent = current.label;
+      descEl.textContent = `${current.hint} — Scegli uno slot libero qui sotto (${blindStep + 1}/4).`;
+    } else {
+      nameEl.textContent = "✅ Tutte le caratteristiche assegnate";
+      descEl.textContent = "Controlla la tua classifica al buio e premi 'Entra nella Mappa'.";
+      document.getElementById("btn-enter-game").disabled = false;
+    }
+
+    slotsEl.innerHTML = "";
+    MODIFIERS.forEach((mod, idx) => {
+      const sign = mod > 0 ? `+${mod}` : `${mod}`;
+      const assigned = blindAssignments[mod];
+      const div = document.createElement("div");
+      div.className = "blind-slot";
+      div.innerHTML = `
+        <div>
+          <div><strong>Slot #${idx + 1} (${sign})</strong></div>
+          <div class="muted">${assigned ? `${assigned.label} — ${assigned.hint}` : "Vuoto"}</div>
+        </div>
+      `;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = assigned ? "Libera" : "Assegna";
+      btn.disabled = !assigned && blindStep >= blindOrder.length;
+      btn.addEventListener("click", () => {
+        if (assigned) {
+          const backIdx = blindOrder.findIndex(s => s.key === assigned.key);
+          delete blindAssignments[mod];
+          if (backIdx !== -1 && backIdx < blindStep) blindStep = backIdx;
+          document.getElementById("btn-enter-game").disabled = true;
+          renderBlindScreen();
+        } else if (blindStep < blindOrder.length) {
+          blindAssignments[mod] = blindOrder[blindStep];
+          blindStep++;
+          renderBlindScreen();
+        }
+      });
+      div.appendChild(btn);
+      slotsEl.appendChild(div);
+    });
+  }
+
+  function buildPlayersFromBlind() {
+    const stats = { forza: 0, agilita: 0, mentalita: 0, ingegno: 0 };
+    Object.entries(blindAssignments).forEach(([modStr, statObj]) => {
+      stats[statObj.key] = Number(modStr);
+    });
+
+    const size = state.gridSize || 30;
+    const startX = Math.floor(size * 0.46);
+    const count = state.mode === "solo" ? Number(document.getElementById("solo-survivors").value || 1) : 1;
+    const players = [];
+    for (let i = 0; i < count; i++) {
+      players.push({
+        id: "p" + (i + 1),
+        name: i === 0 ? state.playerName : `Alleato ${i + 1}`,
+        bio: i === 0 ? state.playerBio : "Compagno di squadra nella zona.",
+        hp: 10,
+        maxHp: 10,
+        pa: 3,
+        maxPa: 3,
+        hunger: 1,
+        x: startX,
+        y: Math.min(size - 1, i),
+        stats: { ...stats },
+        inventory: Array.from({ length: 10 }, () => null)
+      });
+    }
+    players[0].inventory[0] = {
+      id: "coltello",
+      name: "🔪 Coltello Tattico",
+      kind: "weapon",
+      maxUses: 5,
+      uses: 4,
+      desc: "Arma (max 5 usi): mischia silenziosa."
+    };
+    return players;
+  }
+
+  function enterVtt() {
+    const size = state.gridSize || 30;
+    state.players = buildPlayersFromBlind();
+    state.activePlayerIndex = 0;
+    state.turn = 1;
+    state.zoneCollapsed = false;
+    state.escapeUnlockedOverride = false;
+    state.noiseLevel = 1;
+    state.noisePos = { x: Math.floor(size / 2), y: Math.floor(size / 2) };
+    state.logs = [];
+
+    document.getElementById("blind-screen").classList.add("hidden");
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("vtt-app").classList.remove("hidden");
+
+    const isDm = state.role === "dm";
+    document.getElementById("btn-dm-toggle").classList.toggle("hidden", !isDm);
+    document.getElementById("dm-console-panel").classList.toggle("hidden", !isDm);
+
+    addLog(`Partita avviata in ${state.zoneName} (Griglia ${size}×${size}, Ruolo: ${state.role.toUpperCase()}).`);
+    renderAll();
+    setTimeout(centerMapOnPlayer, 60);
+    autosave();
+  }
+
+  function getActivePlayer() {
+    return state.players[state.activePlayerIndex] || state.players[0];
+  }
+
+  function isEscapeAvailable() {
+    return state.escapeUnlockedOverride || state.turn >= ESCAPE_UNLOCK_TURN;
+  }
+
+  function spawnZombieAtFreeCell(customLabel) {
+    const size = state.gridSize || 30;
+    for (let attempt = 0; attempt < 90; attempt++) {
+      const rx = Math.floor(Math.random() * size);
+      const ry = Math.floor(Math.random() * size);
+      const cell = state.grid[ry][rx];
+      if (cell.type === "wall") continue;
+      const occupied =
+        state.players.some(p => p.x === rx && p.y === ry) ||
+        state.zombies.some(z => z.x === rx && z.y === ry);
+      if (!occupied) {
+        const z = {
+          id: "z_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          x: rx,
+          y: ry,
+          hp: 3,
+          label: customLabel || "🧟"
+        };
+        state.zombies.push(z);
+        return z;
+      }
+    }
+    return null;
+  }
+
+  function attractAndSpawnZombies() {
+    const size = state.gridSize || 30;
+    state.zombies.forEach(z => {
+      const target = state.noiseLevel >= 3 ? state.noisePos : getActivePlayer();
+      if (!target) return;
+      const dx = Math.sign(target.x - z.x);
+      const dy = Math.sign(target.y - z.y);
+      const candidates = [
+        { x: z.x + dx, y: z.y },
+        { x: z.x, y: z.y + dy }
+      ].filter(pt => pt.x >= 0 && pt.x < size && pt.y >= 0 && pt.y < size);
+
+      for (const pt of candidates) {
+        const isWall = state.grid[pt.y][pt.x].type === "wall";
+        const hasZ = state.zombies.some(other => other.id !== z.id && other.x === pt.x && other.y === pt.y);
+        if (!isWall && !hasZ) {
+          z.x = pt.x;
+          z.y = pt.y;
+          break;
+        }
+      }
+    });
+
+    if (state.autoSpawnEnabled) {
+      if (state.turn % AUTO_SPAWN_EVERY_TURNS === 0) {
+        const spawned = spawnZombieAtFreeCell("🧟");
+        if (spawned) {
+          addLog(`🤖 Auto-Spawn (ogni ${AUTO_SPAWN_EVERY_TURNS} turni): nuovo zombie comparso in (${spawned.x + 1},${spawned.y + 1}).`);
+        }
+      }
+      if (state.noiseLevel >= NOISE_SPAWN_THRESHOLD) {
+        const spawned = spawnZombieAtFreeCell("🧟");
+        if (spawned) {
+          addLog(`🔊 Rumore alto (Lv.${state.noiseLevel}): attirato un nuovo zombie in (${spawned.x + 1},${spawned.y + 1})!`);
+        }
+      }
+    }
+  }
+
+  function nextTurn() {
+    if (state.zoneCollapsed) {
+      addLog("Limite di 50 turni raggiunto in questa zona: la zona è collassata.");
+      return;
+    }
+    if (state.turn >= MAX_TURNS_PER_ZONE) {
+      state.zoneCollapsed = true;
+      addLog("⛔ Turno 50 completato! Limite di 50 turni per zona raggiunto.");
+      renderAll();
+      return;
+    }
+
+    state.turn += 1;
+    state.noiseLevel = Math.min(10, state.noiseLevel + 1);
+
+    state.players.forEach(p => {
+      p.pa = p.maxPa;
+      if (state.turn % 4 === 0 && p.hunger < 8) {
+        p.hunger += 1;
+      }
+    });
+
+    addLog(`Inizio Turno ${state.turn}/${MAX_TURNS_PER_ZONE} • Segnalino Rumore salito a Lv.${state.noiseLevel}.`);
+    attractAndSpawnZombies();
+    renderAll();
+    autosave();
+  }
+
+  function spendPa(player, cost) {
+    if (state.zoneCollapsed) return false;
+    if (player.pa < cost) {
+      addLog(`${player.name} non ha abbastanza PA (richiesti ${cost}, disponibili ${player.pa}).`);
+      return false;
+    }
+    player.pa -= cost;
+    return true;
+  }
+
+  function movePlayer(dx, dy) {
+    const size = state.gridSize || 30;
+    const p = getActivePlayer();
+    if (!p) return;
+    const nx = p.x + dx;
+    const ny = p.y + dy;
+    if (nx < 0 || nx >= size || ny < 0 || ny >= size) return;
+    if (state.grid[ny][nx].type === "wall") {
+      addLog("Strada bloccata da un palazzo o muro.");
+      return;
+    }
+    if (!spendPa(p, 1)) return;
+    p.x = nx;
+    p.y = ny;
+    addLog(`${p.name} si sposta in (${nx + 1},${ny + 1}) [PA rimasti: ${p.pa}].`);
+    renderAll();
+    autosave();
+  }
+
+  function rollStat(statKey) {
+    const p = getActivePlayer();
+    if (!p) return;
+    const statDef = STATS_DEF.find(s => s.key === statKey);
+    const mod = p.stats[statKey] || 0;
+    const d6 = Math.floor(Math.random() * 6) + 1;
+    const total = d6 + mod;
+    const sign = mod >= 0 ? `+${mod}` : `${mod}`;
+    const text = `${p.name} — ${statDef.label}: 1d6(${d6}) ${sign} = ${total}`;
+    document.getElementById("last-roll-box").textContent = "Ultimo tiro: " + text;
+    addLog(`🎲 ${text}`);
+    renderAll();
+  }
+
+  function consumeItemUse(player, slotIdx) {
+    const item = player.inventory[slotIdx];
+    if (!item) return;
+    if (item.kind === "food") {
+      if (item.id === "barretta") {
+        player.hunger = Math.max(0, player.hunger - 2);
+        player.pa += 1;
+        addLog(`${player.name} consuma ${item.name} (-2 Fame, +1 PA).`);
+      } else {
+        player.hunger = Math.max(0, player.hunger - 3);
+        addLog(`${player.name} consuma ${item.name} (-3 Fame).`);
+      }
+      player.inventory[slotIdx] = null;
+      return;
+    }
+
+    if (item.id === "adrenalina") {
+      player.pa += 2;
+      addLog(`${player.name} usa ${item.name} (+2 PA immediati).`);
+    }
+
+    item.uses = (item.uses || 1) - 1;
+    if (item.uses <= 0) {
+      addLog(`${item.name} esaurito e rimosso dallo zaino.`);
+      player.inventory[slotIdx] = null;
+    }
+  }
+
+  function addItemToInventory(player, template) {
+    const emptyIdx = player.inventory.findIndex(slot => slot === null);
+    if (emptyIdx === -1) {
+      addLog(`Zaino pieno (10/10): impossibile aggiungere ${template.name}.`);
+      return false;
+    }
+    let uses = 1;
+    if (template.kind === "weapon") {
+      uses = Math.floor(Math.random() * 5) + 1;
+    } else if (template.kind === "tool") {
+      uses = Math.floor(Math.random() * 6) + 2;
+    } else {
+      uses = 1;
+    }
+    player.inventory[emptyIdx] = {
+      ...template,
+      uses
+    };
+    const chargeNote = template.kind === "food" ? "monouso" : `${uses}/${template.maxUses} usi`;
+    addLog(`📦 ${player.name} ottiene ${template.name} (${chargeNote}) nello slot #${emptyIdx + 1}.`);
+    return true;
+  }
+
+  let spinInterval = null;
+  function openCrateWheel() {
+    const p = getActivePlayer();
+    if (!spendPa(p, 1)) return;
+
+    state.noiseLevel = Math.min(10, state.noiseLevel + 1);
+    const box = document.getElementById("crate-spinner-box");
+    const strip = document.getElementById("wheel-strip");
+    const resultEl = document.getElementById("wheel-result-text");
+    box.classList.remove("hidden");
+    resultEl.textContent = "La ruota sta scorrendo...";
+
+    if (spinInterval) clearInterval(spinInterval);
+
+    let ticks = 0;
+    const totalTicks = 18;
+    let currentIdx = Math.floor(Math.random() * LOOT_POOL.length);
+
+    spinInterval = setInterval(() => {
+      ticks++;
+      currentIdx = (currentIdx + 1) % LOOT_POOL.length;
+      const visible = [];
+      for (let offset = -1; offset <= 2; offset++) {
+        const idx = ((currentIdx + offset) % LOOT_POOL.length + LOOT_POOL.length) % LOOT_POOL.length;
+        visible.push({ item: LOOT_POOL[idx], isCenter: offset === 0 });
+      }
+      strip.innerHTML = visible.map(v => `
+        <div class="wheel-card ${v.isCenter ? "winner" : ""}">
+          <div><strong>${v.item.name}</strong></div>
+          <div class="muted">${v.item.kind === "food" ? "Cibo (1 uso)" : (v.item.kind === "weapon" ? "Arma (max 5)" : "Oggetto (max 7)")}</div>
+        </div>
+      `).join("");
+
+      if (ticks >= totalTicks) {
+        clearInterval(spinInterval);
+        const won = LOOT_POOL[currentIdx];
+        addItemToInventory(p, won);
+        resultEl.textContent = `Estratto: ${won.name} — ${won.desc}`;
+        renderAll();
+        autosave();
+      }
+    }, 95);
+  }
+
+  function attackZombie() {
+    const p = getActivePlayer();
+    if (state.zombies.length === 0) {
+      addLog("Nessuno zombie presente sulla mappa.");
+      return;
+    }
+    if (!spendPa(p, 1)) return;
+
+    const selItem = p.inventory[state.selectedSlotIndex];
+    let noiseGain = 1;
+    let dmg = 1 + Math.max(0, p.stats.forza || 0);
+
+    if (selItem && selItem.kind === "weapon") {
+      dmg += 1;
+      noiseGain = selItem.id === "pistola" ? 2 : 0;
+      selItem.uses -= 1;
+      if (selItem.uses <= 0) {
+        addLog(`${selItem.name} ha esaurito i colpi ed è stato rimosso.`);
+        p.inventory[state.selectedSlotIndex] = null;
+      }
+    }
+
+    state.noiseLevel = Math.min(10, state.noiseLevel + noiseGain);
+    const target = state.zombies[0];
+    target.hp -= dmg;
+    if (target.hp <= 0) {
+      state.zombies.shift();
+      addLog(`⚔️ ${p.name} elimina uno zombie (Danni ${dmg}, Rumore +${noiseGain} -> Lv.${state.noiseLevel}).`);
+    } else {
+      addLog(`⚔️ ${p.name} colpisce uno zombie per ${dmg} danni (HP rimasti: ${target.hp}, Rumore Lv.${state.noiseLevel}).`);
+    }
+    renderAll();
+    autosave();
+  }
+
+  function donateSelectedItem() {
+    const p = getActivePlayer();
+    const targetId = document.getElementById("donate-target-select").value;
+    const receiver = state.players.find(pl => pl.id === targetId);
+    const item = p.inventory[state.selectedSlotIndex];
+
+    if (!receiver || receiver.id === p.id) {
+      addLog("Seleziona un altro giocatore a cui donare l'oggetto.");
+      return;
+    }
+    if (!item) {
+      addLog("Seleziona prima un oggetto valido nel tuo zaino.");
+      return;
+    }
+    const freeIdx = receiver.inventory.findIndex(s => s === null);
+    if (freeIdx === -1) {
+      addLog(`Lo zaino di ${receiver.name} è pieno (10/10).`);
+      return;
+    }
+    if (!spendPa(p, 1)) return;
+
+    receiver.inventory[freeIdx] = { ...item };
+    p.inventory[state.selectedSlotIndex] = null;
+    addLog(`🎁 ${p.name} dona ${item.name} a ${receiver.name}.`);
+    renderAll();
+    autosave();
+  }
+
+  function escapeZone() {
+    const p = getActivePlayer();
+    if (!isEscapeAvailable()) {
+      addLog(`Fuga non disponibile prima del Turno ${ESCAPE_UNLOCK_TURN}.`);
+      return;
+    }
+    if (!spendPa(p, 1)) return;
+    addLog(`🏃 ${p.name} ha completato l'estrazione dalla zona al Turno ${state.turn}/${MAX_TURNS_PER_ZONE}!`);
+    renderAll();
+    autosave();
+  }
+
+  function applyEditorBrush(x, y) {
+    const brush = state.editorBrush;
+    if (brush === "zombie") {
+      const existingIdx = state.zombies.findIndex(z => z.x === x && z.y === y);
+      if (existingIdx !== -1) {
+        state.zombies.splice(existingIdx, 1);
+        addLog(`✏️ Rimosso zombie in (${x + 1},${y + 1}).`);
+      } else {
+        state.zombies.push({
+          id: "z_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          x,
+          y,
+          hp: 3,
+          label: "🧟"
+        });
+        addLog(`✏️ Aggiunto zombie in (${x + 1},${y + 1}).`);
+      }
+    } else if (brush === "noise") {
+      state.noisePos = { x, y };
+      addLog(`✏️ Spostato Segnalino Rumore in (${x + 1},${y + 1}).`);
+    } else {
+      state.grid[y][x].type = brush;
+      addLog(`✏️ Casella (${x + 1},${y + 1}) impostata su "${brush}".`);
+    }
+    renderAll();
+    autosave();
+  }
+
+  function changeGridDensity(newSize) {
+    const oldSize = state.gridSize || 30;
+    if (newSize === oldSize) return;
+    state.gridSize = newSize;
+    state.grid = buildGridFromPreset(state.mapPreset, newSize);
+    state.players.forEach(pl => {
+      pl.x = scaleCoord((pl.x / oldSize) * 10, newSize);
+      pl.y = scaleCoord((pl.y / oldSize) * 10, newSize);
+    });
+    state.zombies.forEach(z => {
+      z.x = scaleCoord((z.x / oldSize) * 10, newSize);
+      z.y = scaleCoord((z.y / oldSize) * 10, newSize);
+    });
+    state.noisePos = {
+      x: scaleCoord((state.noisePos.x / oldSize) * 10, newSize),
+      y: scaleCoord((state.noisePos.y / oldSize) * 10, newSize)
+    };
+    addLog(`🔲 Griglia ridimensionata a ${newSize}×${newSize} (${newSize * newSize} caselle).`);
+    renderAll();
+    autosave();
+  }
+
+  function renderTopHud() {
+    document.getElementById("hud-zone-turn").textContent =
+      state.zoneCollapsed ? `Zona LIMITE 50/50` : `Zona T${state.turn}/${MAX_TURNS_PER_ZONE}`;
+    const escBadge = document.getElementById("hud-escape-status");
+    if (isEscapeAvailable()) {
+      escBadge.textContent = "Fuga: DISPONIBILE";
+      escBadge.className = "badge ok";
+    } else {
+      escBadge.textContent = `Fuga: Bloccata (T${ESCAPE_UNLOCK_TURN}+)`;
+      escBadge.className = "badge warn";
+    }
+    document.getElementById("hud-noise").textContent = `🔊 Rumore: Lv.${state.noiseLevel}`;
+    document.getElementById("hud-zombies").textContent = `🧟 Zombie: ${state.zombies.length}`;
+    document.getElementById("hud-room").textContent = `Stanza: ${state.roomCode || "SOLO"}`;
+
+    document.getElementById("btn-act-escape").disabled = !isEscapeAvailable() || state.zoneCollapsed;
+    document.getElementById("btn-auto-spawn-toggle").textContent =
+      `🤖 Auto-Spawn: ${state.autoSpawnEnabled ? "ON" : "OFF"}`;
+  }
+
+  function renderBoard() {
+    const size = state.gridSize || 30;
+    const wrap = document.getElementById("board-wrap");
+    const preset = MAP_PRESETS[state.mapPreset] || MAP_PRESETS.cemetery_district;
+    document.getElementById("map-zone-title").textContent = state.zoneName || preset.title;
+    document.getElementById("map-preset-select").value = state.mapPreset || "cemetery_district";
+    document.getElementById("grid-density-select").value = String(size);
+
+    const bgUrl = state.customMapImage || preset.svg;
+    wrap.style.backgroundImage = `url("${bgUrl}")`;
+    setMapZoom(state.mapZoom || 1.2);
+
+    const board = document.getElementById("board-grid");
+    board.style.setProperty("--grid-cols", String(size));
+    board.style.setProperty("--grid-rows", String(size));
+    board.innerHTML = "";
+    const p = getActivePlayer();
+
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const cellData = (state.grid[y] && state.grid[y][x]) || { x, y, type: "floor" };
+        const el = document.createElement("div");
+        el.className = `cell ${cellData.type}`;
+
+        const distNoise = Math.abs(x - state.noisePos.x) + Math.abs(y - state.noisePos.y);
+        const radius = Math.max(1, Math.floor((state.noiseLevel / 2) * (size / 10)));
+        if (state.showNoiseRing && distNoise <= radius) {
+          el.classList.add("noise-ring");
+        }
+
+        const playerHere = state.players.find(pl => pl.x === x && pl.y === y);
+        const zombieHere = state.zombies.find(z => z.x === x && z.y === y);
+        const isNoiseHere = state.noisePos.x === x && state.noisePos.y === y;
+
+        let glyph = "";
+        if (playerHere) {
+          glyph = `<span class="tok-player">🧙</span>`;
+        } else if (zombieHere) {
+          glyph = `<span class="tok-zombie">🧟</span>`;
+        } else if (isNoiseHere) {
+          glyph = `<span class="tok-noise">🔊</span>`;
+        } else if (cellData.type === "crate") {
+          glyph = "📦";
+        } else if (cellData.type === "door") {
+          glyph = "🚪";
+        } else if (cellData.type === "exit") {
+          glyph = "🏁";
+        } else if (cellData.type === "wall") {
+          glyph = "🏢";
+        }
+
+        el.innerHTML = glyph;
+        el.title = `(${x + 1},${y + 1}) ${cellData.type}`;
+        el.addEventListener("click", () => {
+          if (state.editorOpen) {
+            applyEditorBrush(x, y);
+            return;
+          }
+          if (!p) return;
+          const dist = Math.abs(p.x - x) + Math.abs(p.y - y);
+          if (dist === 1 && cellData.type !== "wall" && spendPa(p, 1)) {
+            p.x = x;
+            p.y = y;
+            addLog(`${p.name} avanza in (${x + 1},${y + 1}).`);
+            renderAll();
+            autosave();
+          }
+        });
+        board.appendChild(el);
+      }
+    }
+  }
+
+  function renderPlayerSheet() {
+    const p = getActivePlayer();
+    if (!p) return;
+
+    document.getElementById("sheet-char-title").textContent = `🧙 ${p.name}`;
+    document.getElementById("sheet-char-bio").textContent = p.bio;
+    document.getElementById("sheet-pa").textContent = `${p.pa} / ${p.maxPa} PA`;
+    document.getElementById("sheet-hp").textContent = `${p.hp} / ${p.maxHp}`;
+
+    const hungerRow = document.getElementById("hunger-row");
+    hungerRow.innerHTML = "";
+    for (let i = 0; i < 8; i++) {
+      const pip = document.createElement("div");
+      pip.className = "hunger-pip" + (i < p.hunger ? " filled" : "");
+      hungerRow.appendChild(pip);
+    }
+
+    const statsGrid = document.getElementById("stats-grid");
+    statsGrid.innerHTML = "";
+    STATS_DEF.forEach(s => {
+      const val = p.stats[s.key] || 0;
+      const sign = val > 0 ? `+${val}` : `${val}`;
+      const box = document.createElement("div");
+      box.className = "stat-box";
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${s.label}</strong>
+          <span class="badge">${sign}</span>
+        </div>
+        <div class="muted" style="margin:3px 0 6px;">${s.hint}</div>
+      `;
+      const rollBtn = document.createElement("button");
+      rollBtn.type = "button";
+      rollBtn.className = "chip";
+      rollBtn.textContent = "🎲 Tira";
+      rollBtn.addEventListener("click", () => rollStat(s.key));
+      box.appendChild(rollBtn);
+      statsGrid.appendChild(box);
+    });
+
+    const invGrid = document.getElementById("inv-grid");
+    invGrid.innerHTML = "";
+    let usedSlots = 0;
+    p.inventory.forEach((item, idx) => {
+      if (item) usedSlots++;
+      const slot = document.createElement("div");
+      slot.className = "inv-slot" + (state.selectedSlotIndex === idx ? " selected" : "");
+      if (item) {
+        const sub = item.kind === "food" ? "Cibo • 1 uso" : `${item.uses}/${item.maxUses} usi`;
+        slot.innerHTML = `<div><strong>${item.name}</strong></div><div class="muted">${sub}</div>`;
+      } else {
+        slot.innerHTML = `<div class="muted">Slot #${idx + 1}</div><div class="muted">Vuoto</div>`;
+      }
+      slot.addEventListener("click", () => {
+        state.selectedSlotIndex = idx;
+        renderPlayerSheet();
+      });
+      invGrid.appendChild(slot);
+    });
+    document.getElementById("inv-count-badge").textContent = `${usedSlots}/10`;
+
+    const sel = document.getElementById("donate-target-select");
+    sel.innerHTML = "";
+    const others = state.players.filter(pl => pl.id !== p.id);
+    if (others.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Nessun alleato";
+      sel.appendChild(opt);
+    } else {
+      others.forEach(pl => {
+        const opt = document.createElement("option");
+        opt.value = pl.id;
+        opt.textContent = pl.name;
+        sel.appendChild(opt);
+      });
+    }
+  }
+
+  function renderLog() {
+    const box = document.getElementById("log-box");
+    box.innerHTML = state.logs.map(l => `<div class="log-item">${l}</div>`).join("");
+    document.getElementById("log-count").textContent = `${state.logs.length} eventi`;
+  }
+
+  function renderExtraInfo() {
+    const size = state.gridSize || 30;
+    document.getElementById("extra-game-info").innerHTML = `
+      • <b>Zona:</b> ${state.zoneName} (Griglia ${size}×${size} = ${size * size} caselle)<br>
+      • <b>Zoom Mappa:</b> ${Math.round((state.mapZoom || 1.2) * 100)}% (regolabile con ➕ / ➖ o rotellina)<br>
+      • <b>Limite Turni Zona:</b> ${state.turn}/${MAX_TURNS_PER_ZONE} (Fuga dal Turno ${ESCAPE_UNLOCK_TURN})<br>
+      • <b>Auto-Spawn Zombie:</b> ogni ${AUTO_SPAWN_EVERY_TURNS} turni o se Rumore ≥ Lv.${NOISE_SPAWN_THRESHOLD}<br>
+      • <b>Durate:</b> Armi max 5 (casuali), Oggetti max 7 (casuali), Cibo monouso.
+    `;
+  }
+
+  function applyMobileTabFocus() {
+    const tabs = Array.from(document.querySelectorAll("#dock-tabs button"));
+    tabs.forEach(b => b.classList.toggle("active-tab", b.dataset.tab === state.activeTab));
+
+    if (state.device === "mobile") {
+      const backdrop = document.getElementById("vtt-grid");
+      backdrop.classList.toggle("map-backdrop-active", state.activeTab === "map");
+      document.querySelectorAll("[data-view]").forEach(el => {
+        if (state.activeTab === "map") {
+          el.classList.remove("hidden");
+        } else {
+          el.classList.toggle("hidden", el.dataset.view !== state.activeTab);
+        }
+      });
+    } else {
+      document.querySelectorAll("[data-view]").forEach(el => el.classList.remove("hidden"));
+    }
+  }
+
+  function renderAll() {
+    renderTopHud();
+    renderBoard();
+    renderPlayerSheet();
+    renderLog();
+    renderExtraInfo();
+    applyMobileTabFocus();
+  }
+
+  // Zoom button & wheel listeners
+  document.getElementById("btn-zoom-in").addEventListener("click", () => {
+    setMapZoom((state.mapZoom || 1.2) + 0.25);
+    renderExtraInfo();
+  });
+
+  document.getElementById("btn-zoom-out").addEventListener("click", () => {
+    setMapZoom((state.mapZoom || 1.2) - 0.25);
+    renderExtraInfo();
+  });
+
+  document.getElementById("btn-zoom-reset").addEventListener("click", () => {
+    setMapZoom(1.0);
+    renderExtraInfo();
+  });
+
+  document.getElementById("btn-center-player").addEventListener("click", centerMapOnPlayer);
+
+  document.getElementById("map-stage").addEventListener("wheel", e => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.15 : -0.15;
+      setMapZoom((state.mapZoom || 1.2) + delta);
+      renderExtraInfo();
+    }
+  }, { passive: false });
+
+  document.getElementById("map-preset-select").addEventListener("change", e => {
+    const key = e.target.value;
+    state.mapPreset = key;
+    state.customMapImage = "";
+    state.zoneName = MAP_PRESETS[key].title;
+    state.grid = buildGridFromPreset(key, state.gridSize || 30);
+    addLog(`🗺️ Cambiata mappa in: ${state.zoneName}.`);
+    renderAll();
+    autosave();
+  });
+
+  document.getElementById("grid-density-select").addEventListener("change", e => {
+    const val = Number(e.target.value || 30);
+    changeGridDensity(val);
+  });
+
+  document.getElementById("btn-upload-map-img").addEventListener("click", () => {
+    document.getElementById("map-image-input").click();
+  });
+
+  document.getElementById("map-image-input").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      state.customMapImage = String(ev.target.result || "");
+      addLog(`🖼️ Caricato disegno mappa personalizzato "${file.name}".`);
+      renderAll();
+      autosave();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("btn-reset-custom-img").addEventListener("click", () => {
+    state.customMapImage = "";
+    addLog("↺ Ripristinato il disegno vettoriale base della mappa.");
+    renderAll();
+    autosave();
+  });
+
+  document.getElementById("btn-toggle-map-editor").addEventListener("click", () => {
+    state.editorOpen = !state.editorOpen;
+    document.getElementById("map-editor-bar").classList.toggle("hidden", !state.editorOpen);
+    document.getElementById("btn-toggle-map-editor").classList.toggle("active-tab", state.editorOpen);
+  });
+
+  document.querySelectorAll("#map-editor-bar button[data-brush]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.editorBrush = btn.dataset.brush;
+      document.querySelectorAll("#map-editor-bar button[data-brush]").forEach(b => {
+        b.classList.toggle("active-tool", b.dataset.brush === state.editorBrush);
+      });
+    });
+  });
+
+  document.getElementById("btn-go-blind").addEventListener("click", startBlindRanking);
+  document.getElementById("btn-back-start").addEventListener("click", () => {
+    document.getElementById("blind-screen").classList.add("hidden");
+    document.getElementById("start-screen").classList.remove("hidden");
+  });
+  document.getElementById("btn-reset-blind").addEventListener("click", startBlindRanking);
+  document.getElementById("btn-enter-game").addEventListener("click", enterVtt);
+
+  document.getElementById("btn-resume-save").addEventListener("click", () => {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      state = { ...state, ...JSON.parse(raw) };
+      setDevice(state.device || "pc");
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("blind-screen").classList.add("hidden");
+      document.getElementById("vtt-app").classList.remove("hidden");
+      const isDm = state.role === "dm";
+      document.getElementById("btn-dm-toggle").classList.toggle("hidden", !isDm);
+      document.getElementById("dm-console-panel").classList.toggle("hidden", !isDm);
+      addLog("Partita ripresa dal salvataggio locale.");
+      renderAll();
+    } catch (_) {}
+  });
+
+  document.getElementById("btn-clear-save").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    refreshSaveButtons();
+  });
+
+  document.getElementById("btn-next-turn").addEventListener("click", nextTurn);
+
+  document.querySelectorAll(".dpad button[data-move]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const [dx, dy] = btn.dataset.move.split(",").map(Number);
+      movePlayer(dx, dy);
+    });
+  });
+
+  document.getElementById("btn-search-cell").addEventListener("click", () => {
+    const p = getActivePlayer();
+    const cell = state.grid[p.y][p.x];
+    if (cell.type === "crate") {
+      openCrateWheel();
+    } else if (spendPa(p, 1)) {
+      state.noiseLevel = Math.min(10, state.noiseLevel + 1);
+      addLog(`🔍 ${p.name} perlustra la casella (${p.x + 1},${p.y + 1}) [Rumore Lv.${state.noiseLevel}].`);
+      renderAll();
+      autosave();
+    }
+  });
+
+  document.getElementById("btn-act-crate").addEventListener("click", openCrateWheel);
+  document.getElementById("btn-spin-crate").addEventListener("click", openCrateWheel);
+  document.getElementById("btn-act-attack").addEventListener("click", attackZombie);
+  document.getElementById("btn-act-donate").addEventListener("click", donateSelectedItem);
+  document.getElementById("btn-act-escape").addEventListener("click", escapeZone);
+
+  document.getElementById("btn-act-door").addEventListener("click", () => {
+    const p = getActivePlayer();
+    if (!spendPa(p, 1)) return;
+    state.noiseLevel = Math.min(10, state.noiseLevel + 1);
+    rollStat("mentalita");
+    addLog(`🚪 ${p.name} affronta una porta/sfida [Rumore Lv.${state.noiseLevel}].`);
+    renderAll();
+    autosave();
+  });
+
+  document.getElementById("btn-act-noise").addEventListener("click", () => {
+    state.noiseLevel = Math.min(10, state.noiseLevel + 2);
+    const p = getActivePlayer();
+    if (p) state.noisePos = { x: p.x, y: p.y };
+    addLog(`📣 Impulso sonoro! Segnalino Rumore a Lv.${state.noiseLevel}.`);
+    renderAll();
+    autosave();
+  });
+
+  document.getElementById("btn-use-item").addEventListener("click", () => {
+    const p = getActivePlayer();
+    if (!p.inventory[state.selectedSlotIndex]) {
+      addLog("Nessun oggetto selezionato nello slot.");
+      return;
+    }
+    consumeItemUse(p, state.selectedSlotIndex);
+    renderAll();
+    autosave();
+  });
+
+  document.getElementById("btn-drop-item").addEventListener("click", () => {
+    const p = getActivePlayer();
+    const item = p.inventory[state.selectedSlotIndex];
+    if (!item) return;
+    p.inventory[state.selectedSlotIndex] = null;
+    addLog(`${p.name} scarta ${item.name}.`);
+    renderAll();
+    autosave();
+  });
+
+  document.getElementById("hp-minus").addEventListener("click", () => {
+    const p = getActivePlayer();
+    p.hp = Math.max(0, p.hp - 1);
+    renderPlayerSheet();
+    autosave();
+  });
+
+  document.getElementById("hp-plus").addEventListener("click", () => {
+    const p = getActivePlayer();
+    p.hp = Math.min(p.maxHp, p.hp + 1);
+    renderPlayerSheet();
+    autosave();
+  });
+
+  document.getElementById("btn-toggle-noise-ring").addEventListener("click", () => {
+    state.showNoiseRing = !state.showNoiseRing;
+    renderBoard();
+  });
+
+  document.getElementById("btn-auto-spawn-toggle").addEventListener("click", () => {
+    state.autoSpawnEnabled = !state.autoSpawnEnabled;
+    addLog(`🤖 Controllo automatico aumento zombie: ${state.autoSpawnEnabled ? "ATTIVO" : "DISATTIVO"}.`);
+    renderTopHud();
+    renderExtraInfo();
+    autosave();
+  });
+
+  document.getElementById("btn-dm-toggle").addEventListener("click", () => {
+    document.getElementById("dm-console-panel").classList.toggle("hidden");
+  });
+  document.getElementById("dm-spawn-zombie").addEventListener("click", () => {
+    const z = spawnZombieAtFreeCell("🧟");
+    if (z) addLog(`👑 DM evoca uno zombie in (${z.x + 1},${z.y + 1}).`);
+    renderAll();
+    autosave();
+  });
+  document.getElementById("dm-wave-zombies").addEventListener("click", () => {
+    let count = 0;
+    for (let i = 0; i < 3; i++) {
+      if (spawnZombieAtFreeCell("🧟")) count++;
+    }
+    addLog(`👑 DM scatena un'ondata di +${count} zombie!`);
+    renderAll();
+    autosave();
+  });
+  document.getElementById("dm-noise-up").addEventListener("click", () => {
+    state.noiseLevel = Math.min(10, state.noiseLevel + 2);
+    addLog(`👑 DM alza il rumore a Lv.${state.noiseLevel}.`);
+    renderAll();
+    autosave();
+  });
+  document.getElementById("dm-noise-reset").addEventListener("click", () => {
+    state.noiseLevel = 0;
+    addLog("👑 DM azzera il Segnalino Rumore (Lv.0).");
+    renderAll();
+    autosave();
+  });
+  document.getElementById("dm-refill-pa").addEventListener("click", () => {
+    state.players.forEach(pl => (pl.pa = pl.maxPa));
+    addLog("👑 DM ricarica i PA a tutti i sopravvissuti.");
+    renderAll();
+    autosave();
+  });
+  document.getElementById("dm-unlock-escape").addEventListener("click", () => {
+    state.escapeUnlockedOverride = true;
+    addLog("👑 DM sblocca l'estrazione/fuga immediata.");
+    renderAll();
+    autosave();
+  });
+  document.getElementById("dm-send-note").addEventListener("click", () => {
+    const inp = document.getElementById("dm-note-input");
+    const txt = (inp.value || "").trim();
+    if (!txt) return;
+    addLog(`👑 ANNUNCIO DM: ${txt}`);
+    inp.value = "";
+  });
+
+  document.getElementById("btn-export-json").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `zombie-vtt-turno-${state.turn}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("btn-import-json").addEventListener("click", () => {
+    document.getElementById("import-file-input").click();
+  });
+
+  document.getElementById("import-file-input").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(String(ev.target.result || "{}"));
+        state = { ...state, ...parsed };
+        setDevice(state.device || "pc");
+        addLog(`📂 Partita importata da file "${file.name}".`);
+        renderAll();
+        autosave();
+      } catch (_) {
+        addLog("Errore durante l'importazione del file JSON.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  const tabOrder = ["map", "sheet", "actions", "log"];
+  document.querySelectorAll("#dock-tabs button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeTab = btn.dataset.tab;
+      applyMobileTabFocus();
+    });
+  });
+
+  document.getElementById("dock-prev").addEventListener("click", () => {
+    const idx = tabOrder.indexOf(state.activeTab);
+    state.activeTab = tabOrder[(idx - 1 + tabOrder.length) % tabOrder.length];
+    applyMobileTabFocus();
+  });
+
+  document.getElementById("dock-next").addEventListener("click", () => {
+    const idx = tabOrder.indexOf(state.activeTab);
+    state.activeTab = tabOrder[(idx + 1) % tabOrder.length];
+    applyMobileTabFocus();
+  });
+
+  setDevice("pc");
+  selectRoleCard(0);
+  refreshSaveButtons();
+})();
+</script>
+</body>
+</html>
